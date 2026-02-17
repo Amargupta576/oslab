@@ -94,7 +94,7 @@ void Thread::Fork(VoidFunctionPtr func, void *arg) {
     IntStatus oldLevel;
 
     DEBUG(dbgThread,
-          "Forking thread: " << name << " f(a): " << (int)func << " " << arg);
+          "Forking thread: " << name << " f(a): " << (long)func << " " << arg);
 
     StackAllocate(func, arg);
 
@@ -327,7 +327,14 @@ void Thread::StackAllocate(VoidFunctionPtr func, void *arg) {
     // to go to ThreadRoot when we switch to this thread, the return addres
     // used in SWITCH() must be the starting address of ThreadRoot.
     stackTop = stack + StackSize - 4;  // -4 to be on the safe side!
-    *(--stackTop) = (int)ThreadRoot;
+    *(--stackTop) = (long)ThreadRoot;
+    *stack = STACK_FENCEPOST;
+#endif
+
+#ifdef x86_64
+    // x86_64: return address on stack, 16-byte aligned
+    stackTop = stack + StackSize - 8;  // -8 for alignment
+    *(long *)(--stackTop) = (long)ThreadRoot;
     *stack = STACK_FENCEPOST;
 #endif
 

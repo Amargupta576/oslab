@@ -28,8 +28,8 @@
 include Makefile.dep
 
 CC=gcc
-CFLAGS= $(HOSTCFLAGS) -DRDATA -m32
-LD=gcc -m32
+CFLAGS= $(HOSTCFLAGS) -DRDATA 
+LD=gcc 
 RM = /bin/rm
 MV = /bin/mv
 

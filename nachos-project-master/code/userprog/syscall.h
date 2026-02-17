@@ -36,6 +36,7 @@
 #define SC_ThreadJoin 15
 
 #define SC_Add 42
+#define SC_Abs 55
 #define SC_ReadNum 43
 #define SC_PrintNum 44
 #define SC_ReadChar 45
@@ -69,6 +70,11 @@ void Halt();
  */
 
 int Add(int op1, int op2);
+
+/*
+ * Return the absolute value of the operand
+ */
+int Abs(int op);
 
 int ReadNum();
 

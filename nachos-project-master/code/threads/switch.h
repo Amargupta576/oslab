@@ -156,6 +156,42 @@
 
 #endif  // x86
 
+#ifdef x86_64
+
+/* offsets of 64-bit registers from beginning of machineState (void* array) */
+#define _RSP 0
+#define _RAX 8
+#define _RBX 16
+#define _RCX 24
+#define _RDX 32
+#define _RBP 40
+#define _RSI 48
+#define _RDI 56
+#define _R8  64
+#define _R9  72
+#define _R10 80
+#define _R11 88
+#define _R12 96
+#define _R13 104
+#define _R14 112
+#define _R15 120
+#define _PC64 128
+
+/* These definitions are used in Thread::AllocateStack(). */
+#define PCState    (_PC64 / 8 - 1)
+#define FPState    (_RBP  / 8 - 1)
+#define InitialPCState  (_RSI / 8 - 1)
+#define InitialArgState (_RDI / 8 - 1)
+#define WhenDonePCState (_R14 / 8 - 1)
+#define StartupPCState  (_RCX / 8 - 1)
+
+#define InitialPC % rsi
+#define InitialArg % rdi
+#define WhenDonePC % r14
+#define StartupPC % rcx
+
+#endif  // x86_64
+
 #ifdef PowerPC
 
 #define SP 0  // stack pointer

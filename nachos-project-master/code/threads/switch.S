@@ -374,6 +374,72 @@ SWITCH:
 
 #endif // x86
 
+#ifdef x86_64
+
+        .text
+        .align  2
+
+        .globl  ThreadRoot
+        .globl  _ThreadRoot
+
+/* void ThreadRoot( void )
+**
+** expects the following registers to be initialized:
+**      rcx     points to startup function (interrupt enable)
+**      rdi     contains initial argument to thread function
+**      rsi     points to thread function
+**      r14     points to Thread::Finish()
+*/
+_ThreadRoot:
+ThreadRoot:
+        pushq   %rbp
+        movq    %rsp,%rbp
+        call    *%rcx           # call StartupPC (interrupt enable)
+        call    *%rsi           # call InitialPC (thread function) with rdi = arg
+        call    *%r14           # call WhenDonePC (Thread::Finish)
+
+        # NOT REACHED
+        popq    %rbp
+        ret
+
+        .comm   _rax_save,8
+
+        .globl  SWITCH
+        .globl  _SWITCH
+_SWITCH:
+SWITCH:
+        # rdi = t1 (old thread), rsi = t2 (new thread)
+        movq    %rax,_rax_save(%rip)
+        movq    %rbx,16(%rdi)        # _RBX = 16
+        movq    %rcx,24(%rdi)        # _RCX = 24
+        movq    %rdx,32(%rdi)        # _RDX = 32
+        movq    %rbp,40(%rdi)        # _RBP = 40
+        movq    %r14,112(%rdi)       # _R14 = 112
+        movq    %r15,120(%rdi)       # _R15 = 120
+        movq    %rsp,0(%rdi)         # _RSP = 0
+        movq    (%rsp),%rax          # get return address
+        movq    %rax,128(%rdi)       # _PC64 = 128
+        movq    _rax_save(%rip),%rax
+        movq    %rax,8(%rdi)         # _RAX = 8
+
+        # switch to new thread (rsi)
+        movq    8(%rsi),%rax         # restore RAX
+        movq    %rax,_rax_save(%rip)
+        movq    16(%rsi),%rbx
+        movq    24(%rsi),%rcx
+        movq    32(%rsi),%rdx
+        movq    40(%rsi),%rbp
+        movq    112(%rsi),%r14
+        movq    120(%rsi),%r15
+        movq    0(%rsi),%rsp         # restore stack pointer
+        movq    128(%rsi),%rax       # get saved PC
+        movq    %rax,(%rsp)          # put it as return address on stack
+        movq    _rax_save(%rip),%rax
+
+        ret
+
+#endif // x86_64
+
 
 #if defined(ApplePowerPC)
 
